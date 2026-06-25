@@ -1,0 +1,360 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import DestinationCard from '../components/DestinationCard.astro';
+import Quiz from '../components/Quiz.astro';
+import { destinations } from '../data/destinations';
+import heroImg from '../assets/destinations/paris/wide.png';
+const base = import.meta.env.BASE_URL;
+const link = (path: string) => `${base}${path}`.replace(/\/{2,}/g, '/');
+
+const faqs = [
+  {
+    q: 'Le voyage temporel est-il réel ?',
+    a: "Non — TimeTravel Agency est une agence fictive, créée dans un cadre pédagogique. Les destinations, visuels et textes sont imaginés et générés avec l'IA. Mais nous jouons le jeu de l'univers jusqu'au bout.",
+  },
+  {
+    q: 'Comment se déroule un départ ?',
+    a: "Chaque itinéraire est « stabilisé » à l'avance : répétition du parcours, calibrage du vestiaire d'époque et garantie de retour à la fenêtre temporelle exacte. Vous arrivez comme l'on descend dans un grand hôtel — tout est arrangé.",
+  },
+  {
+    q: 'Est-ce dangereux ?',
+    a: "La sécurité est notre première élégance : bulle de stabilisation, distance garantie face à la faune, protection contre la dérive linguistique et assurance retour-fenêtre. Aucune trace n'est laissée dans le passé.",
+  },
+  {
+    q: 'Puis-je modifier le cours de l’histoire ?',
+    a: "Jamais. Nos protocoles d'observation interdisent toute interaction altérant la ligne temporelle. Vous êtes un invité silencieux du passé.",
+  },
+];
+---
+<Base>
+  <!-- ============================================================ HERO -->
+  <section class="hero">
+    <div class="container-x hero-grid">
+      <div class="hero-copy">
+        <span class="hero-badge reveal">
+          <span class="hero-badge-dot"></span>
+          Départs privés ouverts · 1889 — −66 000 000
+        </span>
+        <h1 class="hero-title reveal" style="--reveal-delay:80ms">
+          Voyagez dans le temps avec la discrétion d’un grand hôtel.
+        </h1>
+        <p class="hero-sub reveal" style="--reveal-delay:160ms">
+          TimeTravel Agency organise des voyages impossibles pour celles et ceux
+          qui exigent silence, élégance et un instant d’arrivée parfaitement restauré.
+        </p>
+        <div class="hero-actions reveal" style="--reveal-delay:240ms">
+          <a href={link('#destinations')} class="btn btn-gold">Planifier un départ</a>
+          <a href={link('#agence')} class="btn btn-ghost">Découvrir l’agence</a>
+        </div>
+        <div class="hero-underwrite reveal" style="--reveal-delay:320ms">
+          <span>Stabilisation temporelle assurée par</span>
+          <strong>Chronos Underwriting</strong>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal" style="--reveal-delay:200ms">
+        <div class="hero-frame">
+          <Image
+            src={heroImg}
+            alt="Galerie des Machines, Exposition universelle de Paris 1889"
+            widths={[600, 900, 1200]}
+            sizes="(min-width: 980px) 540px, 92vw"
+            loading="eager"
+            fetchpriority="high"
+            class="hero-img"
+          />
+          <span class="hero-frame-tag"><span class="hero-frame-dot"></span> Aperçu temporel · 1889.06.25</span>
+        </div>
+
+        <!-- Carte concierge flottante (rappel de la maquette) -->
+        <aside class="hero-concierge float-soft" aria-hidden="true">
+          <div class="hc-head">
+            <span class="hc-avatar">
+              <svg width="16" height="16" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M16 6 L18 16 L16 26 L14 16 Z" fill="currentColor"/></svg>
+            </span>
+            <div>
+              <p class="hc-name">Concierge temporel</p>
+              <p class="hc-status"><span></span> En ligne · toutes ères</p>
+            </div>
+          </div>
+          <p class="hc-msg">Bonsoir. Je prépare votre aperçu du Paris de la Belle Époque — souhaitez-vous un dîner à la Tour&nbsp;Eiffel&nbsp;?</p>
+          <div class="hc-chips"><span>Voir l’époque</span><span>Vérifier les dates</span></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= AGENCE -->
+  <section id="agence" class="section agence">
+    <div class="container-x">
+      <div class="agence-grid">
+        <div class="reveal">
+          <span class="eyebrow">L’agence</span>
+          <h2 class="section-title">Trois départs, chacun stabilisé en privé.</h2>
+        </div>
+        <p class="agence-lede reveal" style="--reveal-delay:120ms">
+          Chaque voyage comprend le calibrage du vestiaire, la protection contre
+          la dérive linguistique et l’assurance retour-fenêtre. Vous n’emportez
+          que vos souvenirs ; le passé reste intact.
+        </p>
+      </div>
+
+      <ul class="agence-steps">
+        {[
+          { n: '01', t: 'Choisir l’époque', d: 'Un concierge calibre l’itinéraire selon vos goûts — l’art, l’aventure ou l’élégance.' },
+          { n: '02', t: 'Préparer l’arrivée', d: 'Vestiaire d’époque, langue et étiquette répétés jusqu’à l’instant parfait.' },
+          { n: '03', t: 'Voyager, sans trace', d: 'Observation silencieuse, retour garanti à la fenêtre temporelle exacte.' },
+        ].map((s, i) => (
+          <li class="agence-step reveal" style={`--reveal-delay:${i * 120}ms`}>
+            <span class="agence-num">{s.n}</span>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ==================================================== DESTINATIONS -->
+  <section id="destinations" class="section">
+    <div class="container-x">
+      <div class="dest-head">
+        <div class="reveal">
+          <span class="eyebrow">Destinations temporelles curées</span>
+          <h2 class="section-title">Choisissez votre siècle.</h2>
+        </div>
+        <p class="dest-intro reveal" style="--reveal-delay:120ms">
+          Tous les voyages incluent le calibrage du vestiaire, la protection
+          linguistique et l’assurance retour-fenêtre.
+        </p>
+      </div>
+
+      <div class="dest-grid">
+        {destinations.map((d, i) => (
+          <DestinationCard destination={d} index={i} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== QUIZ -->
+  <Quiz />
+
+  <!-- ======================================================= RÉSERVER -->
+  <section id="reserver" class="section reserver">
+    <div class="container-x reserver-grid">
+      <div class="reserver-copy reveal">
+        <span class="eyebrow">Demander un accès</span>
+        <h2 class="section-title">Réservez votre fenêtre temporelle.</h2>
+        <p class="reserver-lede">
+          Les départs sont privés et confidentiels. Indiquez votre époque et vos
+          dates : un concierge vous recontacte pour calibrer le voyage.
+        </p>
+        <ul class="reserver-points">
+          <li>Itinéraire sur-mesure et stabilisé</li>
+          <li>Vestiaire d’époque inclus</li>
+          <li>Assurance retour-fenêtre garantie</li>
+        </ul>
+      </div>
+
+      <form id="booking-form" class="reserver-form card reveal" style="--reveal-delay:120ms" novalidate>
+        <div class="field">
+          <label for="bk-name">Nom</label>
+          <input id="bk-name" name="name" type="text" required placeholder="Votre nom" />
+        </div>
+        <div class="field">
+          <label for="bk-email">Courriel</label>
+          <input id="bk-email" name="email" type="email" required placeholder="vous@exemple.com" />
+        </div>
+        <div class="field">
+          <label for="bk-dest">Époque</label>
+          <select id="bk-dest" name="destination" required>
+            <option value="" disabled selected>Choisir une époque…</option>
+            {destinations.map((d) => (
+              <option value={d.slug}>{d.era}</option>
+            ))}
+          </select>
+        </div>
+        <div class="field">
+          <label for="bk-date">Date de départ souhaitée</label>
+          <input id="bk-date" name="date" type="date" required />
+        </div>
+        <div class="field field-full">
+          <label for="bk-msg">Vos souhaits <span class="field-opt">(optionnel)</span></label>
+          <textarea id="bk-msg" name="message" rows="3" placeholder="Dîner privé, occasion particulière…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-gold reserver-submit">Demander un accès</button>
+        <p id="booking-feedback" class="reserver-feedback" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============================================================ FAQ -->
+  <section id="faq" class="section faq">
+    <div class="container-x">
+      <div class="reveal" style="text-align:center">
+        <span class="eyebrow">Questions fréquentes</span>
+        <h2 class="section-title">Avant de franchir la fenêtre.</h2>
+      </div>
+      <div class="faq-list">
+        {faqs.map((f, i) => (
+          <details class="faq-item reveal" style={`--reveal-delay:${i * 80}ms`}>
+            <summary>
+              {f.q}
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ----------------------------------------------------------------- HERO */
+  .hero { padding-top: 8.5rem; padding-bottom: 3rem; }
+  .hero-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--color-mist);
+    border: 1px solid var(--color-line); border-radius: 999px;
+    padding: 0.4rem 0.9rem; background: #ffffff06;
+  }
+  .hero-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-gold); box-shadow: 0 0 10px var(--color-gold); }
+  .hero-title { font-size: clamp(2.6rem, 7vw, 4.7rem); line-height: 1.02; margin-top: 1.4rem; max-width: 16ch; }
+  .hero-sub { color: var(--color-mist); font-size: 1.05rem; margin-top: 1.5rem; max-width: 42ch; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 2rem; }
+  .hero-underwrite { display: flex; align-items: center; gap: 0.5rem; margin-top: 2.4rem; color: var(--color-faint); font-size: 0.8rem; }
+  .hero-underwrite strong { color: var(--color-gold); font-weight: 500; letter-spacing: 0.04em; }
+
+  .hero-visual { position: relative; }
+  .hero-frame { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--color-line); box-shadow: 0 40px 90px -40px #000; }
+  .hero-img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 3; display: block; }
+  .hero-frame-tag {
+    position: absolute; top: 0.9rem; left: 0.9rem;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-bone);
+    background: #0b0a08aa; backdrop-filter: blur(6px);
+    border: 1px solid var(--color-line); border-radius: 999px; padding: 0.3rem 0.7rem;
+  }
+  .hero-frame-dot { width: 6px; height: 6px; border-radius: 50%; background: #d9534f; }
+
+  .hero-concierge {
+    position: absolute; right: -0.5rem; bottom: -1.5rem;
+    width: min(260px, 78%);
+    background: linear-gradient(180deg, #221c14, #14110b);
+    border: 1px solid color-mix(in srgb, var(--color-gold) 25%, var(--color-line));
+    border-radius: 14px; padding: 0.9rem;
+    box-shadow: 0 30px 60px -25px #000;
+  }
+  .hc-head { display: flex; align-items: center; gap: 0.55rem; }
+  .hc-avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--color-gold); background: #15110b; border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent); }
+  .hc-name { font-size: 0.82rem; color: var(--color-bone); font-family: var(--font-display); }
+  .hc-status { font-size: 0.64rem; color: var(--color-faint); display: flex; align-items: center; gap: 0.3rem; }
+  .hc-status span { width: 6px; height: 6px; border-radius: 50%; background: #6fbf73; }
+  .hc-msg { font-size: 0.78rem; color: var(--color-mist); margin-top: 0.7rem; line-height: 1.5; }
+  .hc-chips { display: flex; gap: 0.4rem; margin-top: 0.7rem; }
+  .hc-chips span { font-size: 0.66rem; color: var(--color-gold-soft); border: 1px solid var(--color-line); border-radius: 999px; padding: 0.25rem 0.55rem; }
+
+  @media (min-width: 980px) {
+    .hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: 4rem; }
+    .hero { padding-top: 10rem; padding-bottom: 5rem; }
+  }
+
+  /* -------------------------------------------------------------- SECTIONS */
+  .section { padding-block: 5.5rem; }
+  .section-title { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.05; margin-top: 0.6rem; }
+
+  .agence-grid { display: grid; gap: 1.5rem; align-items: end; }
+  .agence-lede { color: var(--color-mist); font-size: 1.05rem; }
+  .agence-steps { list-style: none; padding: 0; margin: 3.5rem 0 0; display: grid; gap: 1.5rem; }
+  .agence-step { padding-top: 1.5rem; border-top: 1px solid var(--color-line); }
+  .agence-num { font-family: var(--font-display); color: var(--color-gold); font-size: 1.3rem; }
+  .agence-step h3 { font-size: 1.4rem; margin-top: 0.8rem; color: var(--color-bone); }
+  .agence-step p { color: var(--color-mist); margin-top: 0.6rem; font-size: 0.95rem; }
+
+  .dest-head { display: grid; gap: 1.5rem; align-items: end; margin-bottom: 3rem; }
+  .dest-intro { color: var(--color-mist); }
+  .dest-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+
+  @media (min-width: 720px) {
+    .agence-grid, .dest-head { grid-template-columns: 1.3fr 1fr; }
+    .agence-steps { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .dest-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* ------------------------------------------------------------- RÉSERVER */
+  .reserver-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: start; }
+  .reserver-lede { color: var(--color-mist); margin-top: 1.2rem; max-width: 40ch; }
+  .reserver-points { list-style: none; padding: 0; margin: 1.8rem 0 0; display: grid; gap: 0.7rem; }
+  .reserver-points li { position: relative; padding-left: 1.6rem; color: var(--color-mist); font-size: 0.95rem; }
+  .reserver-points li::before { content: '✦'; position: absolute; left: 0; color: var(--color-gold); }
+
+  .reserver-form { padding: clamp(1.4rem, 4vw, 2.2rem); display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .field-full { grid-column: 1 / -1; }
+  .field label { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-faint); }
+  .field-opt { text-transform: none; letter-spacing: 0; color: var(--color-faint); }
+  .field input, .field select, .field textarea {
+    background: #ffffff08; border: 1px solid var(--color-line); border-radius: 10px;
+    padding: 0.7rem 0.85rem; color: var(--color-bone); font-family: var(--font-body); font-size: 0.92rem;
+    transition: border-color 0.3s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--color-gold); }
+  .field select option { background: #15110b; }
+  .reserver-submit { grid-column: 1 / -1; justify-content: center; margin-top: 0.4rem; }
+  .reserver-feedback { grid-column: 1 / -1; font-size: 0.85rem; color: var(--color-gold-soft); min-height: 1.2em; text-align: center; }
+
+  @media (min-width: 860px) {
+    .reserver-grid { grid-template-columns: 1fr 1.1fr; gap: 4rem; }
+  }
+
+  /* ------------------------------------------------------------------ FAQ */
+  .faq-list { max-width: 44rem; margin: 3rem auto 0; display: grid; gap: 0.8rem; }
+  .faq-item { border: 1px solid var(--color-line); border-radius: 12px; background: #ffffff05; overflow: hidden; }
+  .faq-item summary {
+    list-style: none; cursor: pointer; padding: 1.2rem 1.4rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    font-family: var(--font-display); font-size: 1.2rem; color: var(--color-bone);
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-icon { position: relative; width: 14px; height: 14px; flex-shrink: 0; }
+  .faq-icon::before, .faq-icon::after { content: ''; position: absolute; background: var(--color-gold); transition: transform 0.3s var(--ease-soft); }
+  .faq-icon::before { top: 6px; left: 0; width: 14px; height: 1.5px; }
+  .faq-icon::after { top: 0; left: 6px; width: 1.5px; height: 14px; }
+  .faq-item[open] .faq-icon::after { transform: scaleY(0); }
+  .faq-item p { padding: 0 1.4rem 1.3rem; color: var(--color-mist); line-height: 1.6; margin-top: -0.3rem; }
+
+  @media (min-width: 720px) {
+    .agence-grid, .dest-head { align-items: end; }
+  }
+</style>
+
+<script>
+  // Validation + confirmation locale du formulaire (statique, sans backend)
+  const form = document.getElementById('booking-form') as HTMLFormElement | null;
+  const feedback = document.getElementById('booking-feedback');
+  // Date minimale = aujourd'hui
+  const dateInput = document.getElementById('bk-date') as HTMLInputElement | null;
+  if (dateInput) dateInput.min = new Date().toISOString().split('T')[0];
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    const data = new FormData(form);
+    const name = String(data.get('name') || '').split(' ')[0];
+    const destSel = document.getElementById('bk-dest') as HTMLSelectElement;
+    const era = destSel.options[destSel.selectedIndex]?.text ?? 'votre époque';
+    if (feedback) {
+      feedback.textContent = `Merci ${name}. Votre demande pour ${era} est enregistrée — un concierge vous recontacte sous peu.`;
+    }
+    form.reset();
+    if (dateInput) dateInput.min = new Date().toISOString().split('T')[0];
+  });
+</script>

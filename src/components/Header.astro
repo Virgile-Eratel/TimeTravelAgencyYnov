@@ -1,0 +1,143 @@
+---
+import Brand from './Brand.astro';
+const base = import.meta.env.BASE_URL;
+const link = (path: string) => `${base}${path}`.replace(/\/{2,}/g, '/');
+
+const nav = [
+  { label: 'Destinations', href: link('#destinations') },
+  { label: "L'Agence", href: link('#agence') },
+  { label: 'Concierge', href: link('#concierge') },
+];
+---
+<header id="site-header" class="site-header">
+  <div class="container-x header-inner">
+    <Brand />
+
+    <nav class="nav-desktop" aria-label="Navigation principale">
+      {nav.map((n) => (
+        <a href={n.href} class="nav-link link-underline">{n.label}</a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <a href={link('#reserver')} class="btn btn-gold btn-compact">Réserver une époque</a>
+      <button id="nav-toggle" class="nav-burger" aria-label="Ouvrir le menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menu mobile -->
+  <div id="mobile-menu" class="mobile-menu" hidden>
+    {nav.map((n) => (
+      <a href={n.href} class="mobile-link">{n.label}</a>
+    ))}
+    <a href={link('#reserver')} class="btn btn-gold mobile-cta">Réserver une époque</a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    transition: background-color 0.4s var(--ease-soft), border-color 0.4s, backdrop-filter 0.4s;
+    border-bottom: 1px solid transparent;
+  }
+  .site-header.scrolled {
+    background: color-mix(in srgb, var(--color-ink) 80%, transparent);
+    backdrop-filter: blur(14px);
+    border-bottom-color: var(--color-line);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1rem;
+  }
+  .nav-desktop {
+    display: none;
+    gap: 2rem;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .nav-link {
+    color: var(--color-mist);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.3s;
+  }
+  .nav-link:hover { color: var(--color-bone); }
+
+  .header-actions { display: flex; align-items: center; gap: 0.75rem; }
+  .btn-compact { padding: 0.6rem 1.15rem; font-size: 0.85rem; }
+
+  .nav-burger {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    background: #ffffff08;
+    cursor: pointer;
+  }
+  .nav-burger span {
+    display: block;
+    height: 1.5px;
+    width: 18px;
+    margin-inline: auto;
+    background: var(--color-bone);
+    transition: transform 0.3s, opacity 0.3s;
+  }
+  .nav-burger[aria-expanded='true'] span:first-child { transform: translateY(3.2px) rotate(45deg); }
+  .nav-burger[aria-expanded='true'] span:last-child { transform: translateY(-3.2px) rotate(-45deg); }
+
+  .mobile-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.5rem 1.25rem 1.5rem;
+    background: color-mix(in srgb, var(--color-ink) 94%, transparent);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .mobile-link {
+    color: var(--color-bone);
+    text-decoration: none;
+    padding: 0.85rem 0.25rem;
+    border-bottom: 1px solid var(--color-line);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+  }
+  .mobile-cta { margin-top: 1rem; justify-content: center; }
+
+  @media (min-width: 880px) {
+    .nav-desktop { display: flex; }
+    .nav-burger { display: none; }
+    .mobile-menu { display: none !important; }
+  }
+</style>
+
+<script>
+  const toggle = document.getElementById('nav-toggle');
+  const menu = document.getElementById('mobile-menu');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    if (menu) menu.hidden = open;
+  });
+  // Referme le menu après clic sur un lien
+  menu?.querySelectorAll('a').forEach((a) =>
+    a.addEventListener('click', () => {
+      toggle?.setAttribute('aria-expanded', 'false');
+      if (menu) menu.hidden = true;
+    }),
+  );
+</script>

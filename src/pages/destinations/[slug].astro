@@ -1,0 +1,176 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { destinations, formatPrice } from '../../data/destinations';
+
+export function getStaticPaths() {
+  return destinations.map((d) => ({ params: { slug: d.slug }, props: { d } }));
+}
+
+const { d } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const link = (path: string) => `${base}${path}`.replace(/\/{2,}/g, '/');
+
+// Suggestion : les deux autres destinations
+const others = destinations.filter((x) => x.slug !== d.slug);
+---
+<Base title={`${d.name} — TimeTravel Agency`} description={d.shortPitch}>
+  <article class="dp">
+    <!-- En-tête plein écran -->
+    <header class="dp-hero">
+      <Image
+        src={d.images.wide}
+        alt={`${d.name} — ${d.tagline}`}
+        widths={[800, 1200, 1800]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="dp-hero-img"
+      />
+      <div class="dp-hero-veil"></div>
+      <div class="container-x dp-hero-inner">
+        <a href={link('#destinations')} class="dp-back link-underline">← Toutes les destinations</a>
+        <span class="dp-era" style={`--accent:${d.accent}`}>{d.era}</span>
+        <h1 class="dp-title">{d.name}</h1>
+        <p class="dp-tagline">{d.tagline}</p>
+      </div>
+    </header>
+
+    <!-- Barre de faits -->
+    <section class="dp-facts">
+      <div class="container-x dp-facts-grid">
+        <div><span>À partir de</span><strong>{formatPrice(d.priceFrom)}</strong></div>
+        <div><span>Durée</span><strong>{d.duration}</strong></div>
+        <div><span>Intimité</span><strong>{d.group}</strong></div>
+        <a href={link('#reserver')} class="btn btn-gold dp-facts-cta">Demander un accès</a>
+      </div>
+    </section>
+
+    <!-- Récit -->
+    <section class="section container-x dp-body">
+      <div class="dp-lede reveal">
+        <p>{d.longPitch}</p>
+      </div>
+
+      <div class="dp-cols">
+        <div class="dp-details">
+          {d.details.map((b, i) => (
+            <div class="dp-detail reveal" style={`--reveal-delay:${i * 100}ms`}>
+              <h2>{b.title}</h2>
+              <p>{b.body}</p>
+            </div>
+          ))}
+        </div>
+
+        <aside class="dp-aside reveal" style="--reveal-delay:120ms">
+          <div class="card dp-highlights">
+            <h3>Temps forts</h3>
+            <ul>
+              {d.highlights.map((h) => (
+                <li>{h}</li>
+              ))}
+            </ul>
+            <div class="dp-palette" aria-label="Palette de l'époque">
+              {d.palette.map((c) => (
+                <span style={`background:${c}`}></span>
+              ))}
+            </div>
+          </div>
+          <a href={link('#concierge')} class="dp-ask link-underline">
+            Demander conseil au concierge →
+          </a>
+        </aside>
+      </div>
+
+      <!-- Galerie -->
+      <div class="dp-gallery">
+        <div class="dp-gallery-item dp-gallery-tall reveal">
+          <Image src={d.images.portrait} alt={`${d.name} — vue verticale`} widths={[400, 700]} sizes="(min-width:760px) 360px, 90vw" class="dp-gallery-img" />
+        </div>
+        <div class="dp-gallery-item reveal" style="--reveal-delay:120ms">
+          <Image src={d.images.square} alt={`${d.name} — détail`} widths={[400, 700]} sizes="(min-width:760px) 360px, 90vw" class="dp-gallery-img" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Autres époques -->
+    <section class="section container-x dp-others">
+      <h2 class="section-title">Autres époques</h2>
+      <div class="dp-others-grid">
+        {others.map((o) => (
+          <a href={link(`destinations/${o.slug}`)} class="dp-other card" style={`--accent:${o.accent}`}>
+            <Image src={o.images.square} alt={o.name} widths={[300, 500]} sizes="(min-width:640px) 50vw, 90vw" class="dp-other-img" />
+            <div class="dp-other-body">
+              <span class="dp-other-era">{o.era}</span>
+              <h3>{o.name}</h3>
+              <p>{o.tagline}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .dp-hero { position: relative; min-height: 78vh; display: flex; align-items: flex-end; overflow: hidden; }
+  .dp-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .dp-hero-veil { position: absolute; inset: 0; background: linear-gradient(180deg, #0b0a0866 0%, #0b0a0833 40%, #0b0a08f2 100%); }
+  .dp-hero-inner { position: relative; z-index: 2; padding-bottom: 3rem; padding-top: 9rem; }
+  .dp-back { display: inline-block; color: var(--color-mist); text-decoration: none; font-size: 0.85rem; margin-bottom: 1.5rem; }
+  .dp-back:hover { color: var(--color-bone); }
+  .dp-era {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-bone);
+    border: 1px solid var(--color-line); border-radius: 999px; padding: 0.35rem 0.8rem; background: #0b0a0899;
+  }
+  .dp-era::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .dp-title { font-size: clamp(2.8rem, 9vw, 6rem); line-height: 0.98; margin-top: 1rem; }
+  .dp-tagline { color: var(--color-gold-soft); font-family: var(--font-display); font-size: clamp(1.2rem, 3vw, 1.7rem); margin-top: 0.6rem; font-style: italic; }
+
+  .dp-facts { border-block: 1px solid var(--color-line); background: #ffffff05; }
+  .dp-facts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; padding-block: 1.6rem; align-items: center; }
+  .dp-facts-grid > div { display: flex; flex-direction: column; gap: 0.25rem; }
+  .dp-facts-grid span { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-faint); }
+  .dp-facts-grid strong { font-family: var(--font-display); font-size: 1.2rem; color: var(--color-bone); font-weight: 500; }
+  .dp-facts-cta { grid-column: 1 / -1; justify-content: center; }
+
+  .dp-lede p { font-family: var(--font-display); font-size: clamp(1.3rem, 3.4vw, 2rem); line-height: 1.4; color: var(--color-bone); max-width: 40ch; }
+  .dp-cols { display: grid; grid-template-columns: 1fr; gap: 2.5rem; margin-top: 3.5rem; }
+  .dp-detail { padding-top: 1.6rem; border-top: 1px solid var(--color-line); }
+  .dp-detail + .dp-detail { margin-top: 1.8rem; }
+  .dp-detail h2 { font-size: 1.5rem; color: var(--color-bone); }
+  .dp-detail p { color: var(--color-mist); margin-top: 0.7rem; line-height: 1.7; }
+
+  .dp-highlights { padding: 1.6rem; }
+  .dp-highlights h3 { font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-gold); }
+  .dp-highlights ul { list-style: none; padding: 0; margin: 1.1rem 0 0; display: grid; gap: 0.9rem; }
+  .dp-highlights li { position: relative; padding-left: 1.5rem; color: var(--color-mist); font-size: 0.95rem; line-height: 1.5; }
+  .dp-highlights li::before { content: '✦'; position: absolute; left: 0; color: var(--color-gold); }
+  .dp-palette { display: flex; gap: 0; margin-top: 1.6rem; border-radius: 8px; overflow: hidden; height: 28px; }
+  .dp-palette span { flex: 1; }
+  .dp-ask { display: inline-block; margin-top: 1.4rem; color: var(--color-gold-soft); text-decoration: none; font-size: 0.92rem; }
+
+  .dp-gallery { display: grid; grid-template-columns: 1fr; gap: 1.2rem; margin-top: 3.5rem; }
+  .dp-gallery-item { border-radius: 14px; overflow: hidden; border: 1px solid var(--color-line); }
+  .dp-gallery-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.9s var(--ease-soft); }
+  .dp-gallery-item:hover .dp-gallery-img { transform: scale(1.04); }
+
+  .dp-others-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; margin-top: 2.5rem; }
+  .dp-other { display: block; overflow: hidden; text-decoration: none; transition: transform 0.5s var(--ease-soft), border-color 0.5s; }
+  .dp-other:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--accent) 50%, var(--color-line)); }
+  .dp-other-img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+  .dp-other-body { padding: 1.2rem 1.3rem 1.4rem; }
+  .dp-other-era { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); filter: brightness(1.4); }
+  .dp-other-body h3 { font-size: 1.4rem; color: var(--color-bone); margin-top: 0.3rem; }
+  .dp-other-body p { color: var(--color-mist); font-size: 0.9rem; margin-top: 0.3rem; }
+
+  @media (min-width: 760px) {
+    .dp-facts-grid { grid-template-columns: repeat(3, 1fr) auto; }
+    .dp-facts-cta { grid-column: auto; }
+    .dp-cols { grid-template-columns: 1.6fr 1fr; gap: 3.5rem; }
+    .dp-gallery { grid-template-columns: 1fr 1fr; }
+    .dp-others-grid { grid-template-columns: 1fr 1fr; }
+    .dp-aside { position: sticky; top: 6rem; align-self: start; }
+  }
+</style>

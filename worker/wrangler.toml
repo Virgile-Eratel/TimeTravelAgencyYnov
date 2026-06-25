@@ -1,0 +1,11 @@
+name = "timetravel-concierge"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# La clé Groq n'est PAS ici. On l'ajoute comme secret chiffré :
+#   wrangler secret put GROQ_API_KEY
+#
+# Déploiement :
+#   wrangler deploy
+# L'URL renvoyée (https://timetravel-concierge.<vous>.workers.dev) devient
+# la valeur de PUBLIC_CHAT_ENDPOINT côté site.

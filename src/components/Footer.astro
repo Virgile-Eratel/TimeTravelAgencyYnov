@@ -1,0 +1,107 @@
+---
+import Brand from './Brand.astro';
+import { destinations } from '../data/destinations';
+const base = import.meta.env.BASE_URL;
+const link = (path: string) => `${base}${path}`.replace(/\/{2,}/g, '/');
+const year = 1889; // clin d'œil — millésime de fondation fictif
+---
+<footer class="site-footer">
+  <div class="rule-gold"></div>
+  <div class="container-x footer-grid">
+    <div class="footer-brand">
+      <Brand />
+      <p class="footer-tag">
+        Voyages temporels privés, arrangés avec la discrétion d'un grand hôtel.
+      </p>
+      <p class="footer-underwrite">
+        Stabilisation temporelle assurée par <span>Chronos&nbsp;Underwriting</span>.
+      </p>
+    </div>
+
+    <nav class="footer-col" aria-label="Destinations">
+      <h3>Époques</h3>
+      {destinations.map((d) => (
+        <a href={link(`destinations/${d.slug}`)} class="link-underline">{d.era}</a>
+      ))}
+    </nav>
+
+    <nav class="footer-col" aria-label="Agence">
+      <h3>Agence</h3>
+      <a href={link('#agence')} class="link-underline">Notre méthode</a>
+      <a href={link('#concierge')} class="link-underline">Concierge temporel</a>
+      <a href={link('#reserver')} class="link-underline">Demander un accès</a>
+    </nav>
+
+    <div class="footer-col">
+      <h3>Le bureau</h3>
+      <p class="footer-meta">Quai de l'Horloge<br />Paris — toutes ères</p>
+      <p class="footer-meta">concierge@timetravel.agency</p>
+    </div>
+  </div>
+
+  <div class="container-x footer-base">
+    <p>© {year}–∞ TimeTravel Agency. Projet pédagogique fictif.</p>
+    <p class="footer-disclaimer">
+      Destinations imaginaires · visuels &amp; textes générés avec l'IA · aucun voyage réel n'est vendu.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    z-index: 2;
+    margin-top: 5rem;
+    padding-top: 3.5rem;
+    background: linear-gradient(180deg, transparent, #0807060d 30%, var(--color-ink-2));
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding-bottom: 3rem;
+  }
+  .footer-brand { max-width: 26rem; }
+  .footer-tag {
+    margin-top: 1.1rem;
+    color: var(--color-mist);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1.4;
+  }
+  .footer-underwrite { margin-top: 1rem; color: var(--color-faint); font-size: 0.82rem; }
+  .footer-underwrite span { color: var(--color-gold); }
+
+  .footer-col { display: flex; flex-direction: column; gap: 0.7rem; }
+  .footer-col h3 {
+    color: var(--color-bone);
+    font-size: 0.78rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+  }
+  .footer-col a {
+    color: var(--color-mist);
+    text-decoration: none;
+    font-size: 0.92rem;
+    width: fit-content;
+    transition: color 0.3s;
+  }
+  .footer-col a:hover { color: var(--color-gold-soft); }
+  .footer-meta { color: var(--color-faint); font-size: 0.88rem; line-height: 1.5; }
+
+  .footer-base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--color-line);
+    color: var(--color-faint);
+    font-size: 0.78rem;
+  }
+
+  @media (min-width: 760px) {
+    .footer-grid { grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; }
+  }
+</style>

@@ -1,0 +1,339 @@
+---
+import { Image } from 'astro:assets';
+import { destinations, formatPrice } from '../data/destinations';
+const base = import.meta.env.BASE_URL;
+
+// Données minimales sérialisées pour le client
+const quizData = destinations.map((d) => ({
+  slug: d.slug,
+  name: d.name,
+  era: d.era,
+  tagline: d.tagline,
+  shortPitch: d.shortPitch,
+  price: formatPrice(d.priceFrom),
+  href: `${base}destinations/${d.slug}`.replace(/\/{2,}/g, '/'),
+}));
+
+// Questions -> chaque réponse pondère une ou plusieurs destinations
+const questions = [
+  {
+    q: 'Quel type d’expérience recherchez-vous ?',
+    a: [
+      { label: 'Culturelle et artistique', score: { 'florence-1504': 2, 'paris-1889': 1 } },
+      { label: 'Aventure et nature', score: { 'cretace-hell-creek': 3 } },
+      { label: 'Élégance et raffinement', score: { 'paris-1889': 2, 'florence-1504': 1 } },
+    ],
+  },
+  {
+    q: 'Votre période préférée ?',
+    a: [
+      { label: 'Histoire moderne (XIXe–XXe)', score: { 'paris-1889': 3 } },
+      { label: 'Temps anciens et origines', score: { 'cretace-hell-creek': 3 } },
+      { label: 'Renaissance et classicisme', score: { 'florence-1504': 3 } },
+    ],
+  },
+  {
+    q: 'Vous préférez…',
+    a: [
+      { label: 'L’effervescence urbaine', score: { 'paris-1889': 2 } },
+      { label: 'La nature sauvage', score: { 'cretace-hell-creek': 3 } },
+      { label: 'L’art et l’architecture', score: { 'florence-1504': 2, 'paris-1889': 1 } },
+    ],
+  },
+  {
+    q: 'Votre activité idéale ?',
+    a: [
+      { label: 'Visiter des monuments', score: { 'paris-1889': 2, 'florence-1504': 1 } },
+      { label: 'Observer la faune', score: { 'cretace-hell-creek': 3 } },
+      { label: 'Explorer des musées et ateliers', score: { 'florence-1504': 2 } },
+    ],
+  },
+];
+---
+<section id="concierge" class="quiz-section">
+  <div class="container-x">
+    <div class="quiz-head reveal">
+      <span class="eyebrow">Concierge temporel · recommandation</span>
+      <h2 class="quiz-title">Quelle époque vous attend ?</h2>
+      <p class="quiz-sub">
+        Quatre questions, et notre concierge calibre l'itinéraire fait pour vous.
+      </p>
+    </div>
+
+    <div class="quiz-shell card reveal" data-quiz>
+      <!-- Progression -->
+      <div class="quiz-progress" data-progress>
+        <span class="quiz-progress-bar" data-progress-bar></span>
+      </div>
+
+      <!-- Étapes (questions) -->
+      <div data-steps>
+        {questions.map((item, qi) => (
+          <fieldset class="quiz-step" data-step={qi} hidden={qi !== 0}>
+            <legend class="quiz-step-count">Question {qi + 1} / {questions.length}</legend>
+            <p class="quiz-q">{item.q}</p>
+            <div class="quiz-options">
+              {item.a.map((opt) => (
+                <button
+                  type="button"
+                  class="quiz-opt"
+                  data-answer={JSON.stringify(opt.score)}
+                  data-qi={qi}
+                >
+                  <span>{opt.label}</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              ))}
+            </div>
+            {qi > 0 && (
+              <button type="button" class="quiz-back" data-back>← Question précédente</button>
+            )}
+          </fieldset>
+        ))}
+      </div>
+
+      <!-- Résultat -->
+      <div class="quiz-result" data-result hidden>
+        <div class="quiz-result-loading" data-loading>
+          <span class="quiz-dots"><i></i><i></i><i></i></span>
+          <p>Le concierge consulte les lignes temporelles…</p>
+        </div>
+
+        <div class="quiz-result-card" data-result-card hidden>
+          <div class="quiz-result-media">
+            {destinations.map((d) => (
+              <Image
+                src={d.images.portrait}
+                alt={d.name}
+                widths={[300, 500]}
+                sizes="200px"
+                class="quiz-result-img"
+                data-img={d.slug}
+                hidden
+              />
+            ))}
+          </div>
+          <div class="quiz-result-text">
+            <span class="eyebrow">Votre destination idéale</span>
+            <h3 data-result-name></h3>
+            <p class="quiz-result-era" data-result-era></p>
+            <p class="quiz-result-explain" data-result-explain></p>
+            <div class="quiz-result-actions">
+              <a class="btn btn-gold" data-result-link href="#">Découvrir cette époque</a>
+              <button type="button" class="btn btn-ghost" data-restart>Recommencer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="quiz-data" set:html={JSON.stringify(quizData)}></script>
+
+<style>
+  .quiz-section { padding-block: 5.5rem; }
+  .quiz-head { text-align: center; max-width: 38rem; margin-inline: auto; }
+  .quiz-title { font-size: clamp(2rem, 5vw, 3rem); margin-top: 0.6rem; }
+  .quiz-sub { color: var(--color-mist); margin-top: 0.8rem; }
+
+  .quiz-shell {
+    max-width: 44rem;
+    margin: 2.8rem auto 0;
+    padding: clamp(1.5rem, 4vw, 2.6rem);
+    min-height: 22rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .quiz-progress {
+    height: 2px;
+    background: var(--color-line);
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .quiz-progress-bar {
+    display: block;
+    height: 100%;
+    width: 25%;
+    background: linear-gradient(90deg, var(--color-gold-deep), var(--color-gold-soft));
+    transition: width 0.5s var(--ease-soft);
+  }
+
+  .quiz-step { border: 0; padding: 0; margin: 0; }
+  .quiz-step-count { color: var(--color-gold); font-size: 0.74rem; letter-spacing: 0.2em; text-transform: uppercase; }
+  .quiz-q { font-family: var(--font-display); font-size: clamp(1.5rem, 4vw, 2.1rem); margin: 0.8rem 0 1.6rem; color: var(--color-bone); }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.7rem; }
+  .quiz-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    text-align: left;
+    background: #ffffff06;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    color: var(--color-bone);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: border-color 0.3s, background-color 0.3s, transform 0.3s var(--ease-soft);
+  }
+  .quiz-opt svg { color: var(--color-faint); transition: transform 0.3s, color 0.3s; }
+  .quiz-opt:hover {
+    border-color: var(--color-gold);
+    background: #c9a86a14;
+    transform: translateX(4px);
+  }
+  .quiz-opt:hover svg { color: var(--color-gold); transform: translateX(3px); }
+  .quiz-back {
+    margin-top: 1.4rem;
+    background: none;
+    border: 0;
+    color: var(--color-faint);
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: color 0.3s;
+  }
+  .quiz-back:hover { color: var(--color-bone); }
+
+  /* Résultat */
+  .quiz-result-loading { text-align: center; color: var(--color-mist); padding: 2rem 0; }
+  .quiz-dots { display: inline-flex; gap: 6px; margin-bottom: 1rem; }
+  .quiz-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--color-gold); animation: quizpulse 1.2s infinite ease-in-out; }
+  .quiz-dots i:nth-child(2) { animation-delay: 0.18s; }
+  .quiz-dots i:nth-child(3) { animation-delay: 0.36s; }
+  @keyframes quizpulse { 0%,100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1); } }
+
+  .quiz-result-card { display: flex; flex-direction: column; gap: 1.5rem; align-items: center; text-align: center; }
+  .quiz-result-media { width: 140px; flex-shrink: 0; }
+  .quiz-result-img { width: 140px; height: 180px; object-fit: cover; border-radius: 12px; border: 1px solid var(--color-line); }
+  .quiz-result-text h3 { font-size: 1.9rem; margin-top: 0.5rem; }
+  .quiz-result-era { color: var(--color-gold); font-size: 0.85rem; letter-spacing: 0.04em; }
+  .quiz-result-explain { color: var(--color-mist); margin-top: 0.9rem; line-height: 1.65; }
+  .quiz-result-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; margin-top: 1.6rem; }
+
+  @media (min-width: 620px) {
+    .quiz-result-card { flex-direction: row; text-align: left; align-items: stretch; }
+    .quiz-result-actions { justify-content: flex-start; }
+  }
+</style>
+
+<script>
+  type Scores = Record<string, number>;
+  const root = document.querySelector<HTMLElement>('[data-quiz]');
+  if (root) {
+    const dataEl = document.getElementById('quiz-data');
+    const DEST = JSON.parse(dataEl?.textContent || '[]') as Array<{
+      slug: string; name: string; era: string; tagline: string; shortPitch: string; price: string; href: string;
+    }>;
+
+    const steps = Array.from(root.querySelectorAll<HTMLElement>('.quiz-step'));
+    const bar = root.querySelector<HTMLElement>('[data-progress-bar]')!;
+    const resultWrap = root.querySelector<HTMLElement>('[data-result]')!;
+    const stepsWrap = root.querySelector<HTMLElement>('[data-steps]')!;
+    const loading = root.querySelector<HTMLElement>('[data-loading]')!;
+    const resultCard = root.querySelector<HTMLElement>('[data-result-card]')!;
+    const total = steps.length;
+
+    let current = 0;
+    const scores: Scores = {};
+    const answered: (string | null)[] = new Array(total).fill(null);
+
+    const addScore = (raw: string, dir = 1) => {
+      const obj = JSON.parse(raw) as Scores;
+      for (const k in obj) scores[k] = (scores[k] || 0) + obj[k] * dir;
+    };
+
+    const show = (i: number) => {
+      steps.forEach((s, si) => (s.hidden = si !== i));
+      bar.style.width = `${((i + 1) / total) * 100}%`;
+      current = i;
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('.quiz-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const qi = Number(btn.dataset.qi);
+        // si on revient sur une question déjà répondue, on retire l'ancien score
+        if (answered[qi]) addScore(answered[qi]!, -1);
+        answered[qi] = btn.dataset.answer!;
+        addScore(btn.dataset.answer!, 1);
+        if (qi < total - 1) show(qi + 1);
+        else finish();
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-back]').forEach((b) =>
+      b.addEventListener('click', () => show(Math.max(0, current - 1))),
+    );
+
+    const pickWinner = (): string => {
+      let best = DEST[0].slug;
+      let max = -Infinity;
+      for (const d of DEST) {
+        const s = scores[d.slug] || 0;
+        if (s > max) { max = s; best = d.slug; }
+      }
+      return best;
+    };
+
+    async function finish() {
+      stepsWrap.hidden = true;
+      resultWrap.hidden = false;
+      loading.hidden = false;
+      resultCard.hidden = true;
+      bar.style.width = '100%';
+
+      const winnerSlug = pickWinner();
+      const winner = DEST.find((d) => d.slug === winnerSlug)!;
+
+      // Explication personnalisée — via l'IA si dispo (window.ttaGenerate), sinon locale
+      const profile = answered
+        .map((a, i) => (a ? Object.keys(JSON.parse(a))[0] : ''))
+        .filter(Boolean);
+      let explanation = '';
+      try {
+        const gen = (window as any).ttaGenerateRecommendation;
+        if (typeof gen === 'function') {
+          explanation = await gen(winner, scores);
+        }
+      } catch (_) { /* fallback ci-dessous */ }
+
+      if (!explanation) {
+        explanation = localExplain(winner);
+      }
+
+      // Affichage
+      root.querySelector('[data-result-name]')!.textContent = winner.name;
+      root.querySelector('[data-result-era]')!.textContent = `${winner.era} · à partir de ${winner.price}`;
+      root.querySelector('[data-result-explain]')!.textContent = explanation;
+      const link = root.querySelector<HTMLAnchorElement>('[data-result-link]')!;
+      link.href = winner.href;
+      root.querySelectorAll<HTMLElement>('[data-img]').forEach((img) => {
+        img.hidden = img.dataset.img !== winnerSlug;
+      });
+
+      // petit délai pour l'effet "consultation"
+      await new Promise((r) => setTimeout(r, 850));
+      loading.hidden = true;
+      resultCard.hidden = false;
+    }
+
+    function localExplain(w: { name: string; tagline: string; shortPitch: string }): string {
+      return `D'après vos réponses, ${w.name} vous correspond : ${w.tagline.toLowerCase()}. ${w.shortPitch} Notre concierge se tient prêt à calibrer cet itinéraire selon vos préférences.`;
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-restart]').forEach((b) =>
+      b.addEventListener('click', () => {
+        for (const k in scores) delete scores[k];
+        answered.fill(null);
+        resultWrap.hidden = true;
+        stepsWrap.hidden = false;
+        show(0);
+      }),
+    );
+  }
+</script>

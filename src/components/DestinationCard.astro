@@ -1,0 +1,127 @@
+---
+import { Image } from 'astro:assets';
+import type { Destination } from '../data/destinations';
+import { formatPrice } from '../data/destinations';
+
+interface Props { destination: Destination; index: number }
+const { destination: d, index } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const href = `${base}destinations/${d.slug}`.replace(/\/{2,}/g, '/');
+---
+<article
+  class="dest-card card reveal"
+  style={`--reveal-delay:${index * 120}ms; --accent:${d.accent}`}
+  data-destination={d.slug}
+>
+  <a href={href} class="dest-media" aria-label={`Découvrir ${d.name}`}>
+    <Image
+      src={d.images.square}
+      alt={`${d.name} — ${d.tagline}`}
+      widths={[400, 700]}
+      sizes="(min-width: 760px) 360px, 90vw"
+      loading={index === 0 ? 'eager' : 'lazy'}
+      class="dest-img"
+    />
+    <span class="dest-era">{d.era}</span>
+  </a>
+
+  <div class="dest-body">
+    <h3 class="dest-name">{d.name}</h3>
+    <p class="dest-tag">{d.tagline}</p>
+    <p class="dest-pitch">{d.shortPitch}</p>
+
+    <div class="dest-foot">
+      <span class="dest-price">À partir de <strong>{formatPrice(d.priceFrom)}</strong></span>
+      <a href={href} class="dest-link link-underline">
+        Explorer
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .dest-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.5s var(--ease-soft), border-color 0.5s, box-shadow 0.5s;
+  }
+  .dest-card:hover {
+    transform: translateY(-6px);
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--color-line));
+    box-shadow: 0 30px 60px -30px #000, 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  .dest-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+  }
+  .dest-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease-soft);
+  }
+  .dest-card:hover .dest-img { transform: scale(1.06); }
+  .dest-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 45%, #0b0a08e0);
+  }
+  .dest-era {
+    position: absolute;
+    top: 0.9rem;
+    left: 0.9rem;
+    z-index: 2;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-bone);
+    background: #0b0a08aa;
+    border: 1px solid var(--color-line);
+    backdrop-filter: blur(6px);
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+  }
+  .dest-era::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-right: 0.45rem;
+    vertical-align: middle;
+  }
+
+  .dest-body { padding: 1.4rem 1.4rem 1.5rem; display: flex; flex-direction: column; flex: 1; }
+  .dest-name { font-size: 1.55rem; color: var(--color-bone); }
+  .dest-tag { color: var(--accent); font-size: 0.84rem; letter-spacing: 0.02em; margin-top: 0.15rem; filter: brightness(1.35); }
+  .dest-pitch { color: var(--color-mist); font-size: 0.92rem; margin-top: 0.85rem; flex: 1; }
+
+  .dest-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.4rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .dest-price { color: var(--color-faint); font-size: 0.8rem; }
+  .dest-price strong { color: var(--color-bone); font-weight: 500; }
+  .dest-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-gold-soft);
+    text-decoration: none;
+    font-size: 0.88rem;
+  }
+  .dest-link svg { transition: transform 0.4s var(--ease-soft); }
+  .dest-link:hover svg { transform: translateX(4px); }
+</style>
