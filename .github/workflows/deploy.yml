@@ -46,9 +46,10 @@ jobs:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           # Sous-chemin = nom du repo (/mon-repo), fourni par configure-pages.
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          # (Optionnel) URL du Worker Cloudflare pour activer la vraie IA.
-          # À définir dans : Settings > Secrets and variables > Actions > Variables
-          PUBLIC_CHAT_ENDPOINT: ${{ vars.PUBLIC_CHAT_ENDPOINT }}
+          # L'URL du Worker est désormais en dur dans src/config.ts (non secrète).
+          # Pour la surcharger sans toucher au code, décommentez la ligne ci-dessous
+          # et définissez la variable dans Settings > Secrets and variables > Actions :
+          # PUBLIC_CHAT_ENDPOINT: ${{ vars.PUBLIC_CHAT_ENDPOINT }}
         run: npm run build
 
       - name: Upload artifact
