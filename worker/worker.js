@@ -18,13 +18,12 @@
  * Pour Mistral, remplacez l'URL/clé/modèle (voir commentaire plus bas).
  */
 
-// Restreindre les origines autorisées (mettre votre domaine GitHub Pages).
-// '*' fonctionne aussi mais '*'+credentials est interdit : on n'utilise pas de cookies.
-const ALLOWED_ORIGINS = [
-  'http://localhost:4321',
-  'http://localhost:3000',
-  // 'https://VOTRE-USER.github.io',
-];
+// Origines autorisées (CORS).
+// Laisser le tableau VIDE = autoriser n'importe quelle origine (pratique pour la
+// démo : marche directement avec votre URL GitHub Pages, sans rien configurer).
+// Pour restreindre, listez vos domaines, ex. :
+//   ['http://localhost:4321', 'https://VOTRE-USER.github.io']
+const ALLOWED_ORIGINS = [];
 
 const MODEL = 'llama-3.3-70b-versatile';
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
