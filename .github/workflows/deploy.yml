@@ -25,16 +25,20 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install
         run: npm ci
 
       # Doit précéder le build : fournit l'URL racine et le base_path du repo.
+      # `enablement: true` active GitHub Pages automatiquement si ce n'est pas
+      # encore fait (évite l'erreur « Get Pages site failed / Not Found »).
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Build
         env:
